@@ -25,6 +25,12 @@ class ListHandler(logging.Handler):
 
 
 @pytest.fixture
+def anyio_backend() -> str:
+    """Async tests (marked @pytest.mark.anyio) run on asyncio only."""
+    return "asyncio"
+
+
+@pytest.fixture
 def settings() -> Settings:
     # _env_file=None: never read a developer's local .env during tests.
     return Settings(_env_file=None)

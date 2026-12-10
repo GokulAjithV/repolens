@@ -20,6 +20,9 @@ def test_env_example_values_load() -> None:
     assert settings.top_k == 6
     assert settings.llm_timeout_s == 30
     assert settings.llm_retries == 2
+    assert settings.max_download_mb == 50
+    assert settings.max_unpacked_mb == 500
+    assert settings.github_timeout_s == 60
 
 
 def test_app_starts_with_env_example_values() -> None:
