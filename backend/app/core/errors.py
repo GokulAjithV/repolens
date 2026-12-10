@@ -1,0 +1,21 @@
+"""Errors raised by services and clients. The api/ layer turns them into HTTP responses."""
+
+
+class RepoLensError(Exception):
+    """Base class for all expected errors."""
+
+
+class InvalidRepoUrlError(RepoLensError):
+    """The URL is not https://github.com/<owner>/<repo>."""
+
+
+class RepoNotFoundError(RepoLensError):
+    """GitHub has no public repo with that owner and name."""
+
+
+class RepoTooLargeError(RepoLensError):
+    """The repo is over a download, unpacked-size or file-count limit."""
+
+
+class GitHubError(RepoLensError):
+    """GitHub returned an error or could not be reached."""
