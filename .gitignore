@@ -11,3 +11,6 @@ dist/
 # Secrets and data
 .env
 chroma_data/
+
+# docs
+repolens-specs/
