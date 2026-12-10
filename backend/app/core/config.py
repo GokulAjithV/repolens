@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     max_file_kb: int = 200
     max_files: int = 2000
     top_k: int = 6
+    max_download_mb: int = 50
+    max_unpacked_mb: int = 500
+
+    github_timeout_s: float = 60
 
     llm_timeout_s: float = 30
     llm_retries: int = 2
