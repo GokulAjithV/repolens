@@ -25,15 +25,15 @@ export function IngestProgress() {
   const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
   return (
-    <div className="rounded-lg border border-indigo-100 bg-indigo-50/60 p-4" role="status" aria-live="polite">
+    <div className="rounded-lg border border-accent/20 bg-accent/10 p-4" role="status" aria-live="polite">
       <div className="flex items-center justify-between text-sm">
-        <span className="font-medium text-indigo-900">Indexing the repo</span>
-        <span className="font-mono text-indigo-700 tabular-nums">{clock}</span>
+        <span className="font-medium text-accent-ink">Indexing the repo</span>
+        <span className="font-mono text-accent-soft tabular-nums">{clock}</span>
       </div>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-indigo-100">
-        <div className="h-full w-1/3 animate-[progress_1.4s_ease-in-out_infinite] rounded-full bg-indigo-500" />
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-accent/15">
+        <div className="h-full w-1/3 animate-[progress_1.4s_ease-in-out_infinite] rounded-full bg-accent" />
       </div>
-      <p className="mt-3 text-sm text-indigo-800">{stage.text}</p>
+      <p className="mt-3 text-sm text-accent-ink">{stage.text}</p>
     </div>
   )
 }

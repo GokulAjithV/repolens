@@ -75,24 +75,27 @@ function App() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="border-b border-zinc-200 bg-white">
+      <header className="border-b border-line/80 bg-canvas/60 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-baseline gap-3 px-6 py-4">
-          <h1 className="flex items-center gap-2 self-center text-lg font-semibold tracking-tight">
+          <h1 className="flex items-center gap-2 self-center text-lg font-semibold tracking-tight text-ink">
             <img src="/favicon.svg" alt="" className="h-6 w-6" />
             RepoLens
           </h1>
-          <p className="hidden text-sm text-zinc-500 sm:block">
+          <p className="hidden flex-1 text-sm text-muted sm:block">
             Ask a GitHub repo anything. Every answer cites the exact files and lines.
           </p>
+          <span className="hidden self-center rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-accent-ink md:inline">
+            Python AST · Chroma · Gemini
+          </span>
         </div>
       </header>
 
       <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 p-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:overflow-hidden">
-        <section className="min-h-0 space-y-6 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-5">
+        <section className="min-h-0 space-y-6 overflow-y-auto rounded-2xl border border-line bg-panel/70 p-5 shadow-2xl shadow-black/40 ring-1 ring-white/[0.02] backdrop-blur">
           <RepoPanel repo={repo} ingesting={ingesting} onIngest={handleIngest} />
           <TourCard tour={tour} loading={tourLoading} onAsk={handleAsk} />
         </section>
-        <section className="min-h-0 rounded-xl border border-zinc-200 bg-white p-5">
+        <section className="min-h-0 rounded-2xl border border-line bg-panel/70 p-5 shadow-2xl shadow-black/40 ring-1 ring-white/[0.02] backdrop-blur">
           <ChatPanel
             repoName={repo ? repoSlug(repo.repo_id) : null}
             messages={messages}
