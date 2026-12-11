@@ -51,12 +51,14 @@ class RepoMap:
 
 def build_repo_map(files: list[SourceFile]) -> RepoMap:
     files = sorted(files, key=lambda file: file.path)
+    trees = _parse_python_files(files)
+    mount_prefixes = _mount_prefixes(trees)
     dependencies: list[Dependency] = []
     endpoints: list[Endpoint] = []
     for file in files:
         dependencies.extend(_dependencies(file))
-        if file.language == "python":
-            endpoints.extend(_endpoints(file))
+        if file.path in trees:
+            endpoints.extend(_endpoints(file.path, trees[file.path], mount_prefixes))
     return RepoMap(
         dependencies=dependencies,
         endpoints=endpoints,
@@ -149,23 +151,132 @@ _DEPENDENCY_PARSERS: dict[str, Callable[[str], list[tuple[str, str]]]] = {
 # ---------- endpoints ----------
 
 
-def _endpoints(file: SourceFile) -> list[Endpoint]:
-    try:
-        tree = ast.parse(file.text)
-    except (SyntaxError, ValueError):  # ValueError: null bytes in the source
-        return []
-    prefixes = _router_prefixes(tree)
+def _parse_python_files(files: list[SourceFile]) -> dict[str, ast.Module]:
+    """path -> syntax tree, for every Python file that parses."""
+    trees = {}
+    for file in files:
+        if file.language != "python":
+            continue
+        try:
+            trees[file.path] = ast.parse(file.text)
+        except (SyntaxError, ValueError):  # ValueError: null bytes in the source
+            continue
+    return trees
+
+
+def _endpoints(
+    path: str, tree: ast.Module, mount_prefixes: dict[tuple[str, str], str]
+) -> list[Endpoint]:
+    prefixes = _owner_prefixes(path, tree, mount_prefixes)
     endpoints = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             continue
         for decorator in node.decorator_list:
-            for method, path in _routes(decorator, prefixes):
+            for method, route_path in _routes(decorator, prefixes):
                 endpoints.append(
-                    Endpoint(method=method, path=path, handler=node.name,
-                             file_path=file.path, line=decorator.lineno)
+                    Endpoint(method=method, path=route_path, handler=node.name,
+                             file_path=path, line=decorator.lineno)
                 )
     return sorted(endpoints, key=lambda endpoint: endpoint.line)
+
+
+def _owner_prefixes(
+    path: str, tree: ast.Module, mount_prefixes: dict[tuple[str, str], str]
+) -> dict[str, str]:
+    """Router variable -> full prefix: where it is mounted + where it is created."""
+    prefixes = _router_prefixes(tree)
+    for (mounted_file, variable), mount_prefix in mount_prefixes.items():
+        if mounted_file == path:
+            prefixes[variable] = mount_prefix + prefixes.get(variable, "")
+    return prefixes
+
+
+def _mount_prefixes(trees: dict[str, ast.Module]) -> dict[tuple[str, str], str]:
+    """(file, router variable) -> prefix given where the router is mounted, often another file:
+    `app.include_router(router, prefix="/api")`, `app.register_blueprint(bp, url_prefix="/x")`.
+    """
+    mounts = {}
+    for path, tree in trees.items():
+        imports = _imported_names(path, tree)
+        for node in ast.walk(tree):
+            if not _is_mount_call(node) or not node.args:
+                continue
+            prefix = _keyword_str(node, ("prefix", "url_prefix"))
+            location = _router_location(node.args[0], path, imports, trees)
+            if prefix and location:
+                mounts[location] = prefix
+    return mounts
+
+
+def _is_mount_call(node: ast.AST) -> bool:
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr in ("include_router", "register_blueprint")
+    )
+
+
+def _imported_names(path: str, tree: ast.Module) -> dict[str, str]:
+    """Local name -> dotted full name, from `from x.y import z [as w]` (relative ones too)."""
+    imports = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            module = _absolute_module(path, node)
+            for alias in node.names:
+                imports[alias.asname or alias.name] = f"{module}.{alias.name}" if module else alias.name
+    return imports
+
+
+def _absolute_module(path: str, node: ast.ImportFrom) -> str:
+    """`from .routes import x` in app/main.py -> "app.routes"."""
+    if node.level == 0:
+        return node.module or ""
+    package = list(PurePosixPath(path).parent.parts)
+    package = package[: len(package) - (node.level - 1)]
+    if node.module:
+        package.append(node.module)
+    return ".".join(package)
+
+
+def _router_location(
+    argument: ast.expr, path: str, imports: dict[str, str], trees: dict[str, ast.Module]
+) -> tuple[str, str] | None:
+    """(file, variable) of the router passed to include_router, or None if not in this repo."""
+    if isinstance(argument, ast.Name):
+        if argument.id not in imports:
+            return (path, argument.id)  # router created in this same file
+        dotted = imports[argument.id]
+    elif (
+        isinstance(argument, ast.Attribute)
+        and isinstance(argument.value, ast.Name)
+        and argument.value.id in imports
+    ):
+        dotted = f"{imports[argument.value.id]}.{argument.attr}"  # `items.router`
+    else:
+        return None
+    module, _, variable = dotted.rpartition(".")
+    file = _module_file(module, trees)
+    return (file, variable) if file else None
+
+
+def _module_file(module: str, trees: dict[str, ast.Module]) -> str | None:
+    """"app.routes.items" -> "backend/app/routes/items.py" (the package may sit in a subfolder)."""
+    if not module:
+        return None
+    relative = module.replace(".", "/")
+    for candidate in (f"{relative}.py", f"{relative}/__init__.py"):
+        for path in trees:
+            if path == candidate or path.endswith("/" + candidate):
+                return path
+    return None
+
+
+def _keyword_str(call: ast.Call, names: tuple[str, ...]) -> str | None:
+    for keyword in call.keywords:
+        if keyword.arg in names and _is_str(keyword.value):
+            return keyword.value.value
+    return None
 
 
 def _router_prefixes(tree: ast.Module) -> dict[str, str]:
@@ -176,9 +287,9 @@ def _router_prefixes(tree: ast.Module) -> dict[str, str]:
             continue
         if len(node.targets) != 1 or not isinstance(node.targets[0], ast.Name):
             continue
-        for keyword in node.value.keywords:
-            if keyword.arg in ("prefix", "url_prefix") and _is_str(keyword.value):
-                prefixes[node.targets[0].id] = keyword.value.value
+        prefix = _keyword_str(node.value, ("prefix", "url_prefix"))
+        if prefix is not None:
+            prefixes[node.targets[0].id] = prefix
     return prefixes
 
 
