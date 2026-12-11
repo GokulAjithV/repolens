@@ -60,25 +60,31 @@ export function ChatPanel({ repoName, messages, asking, onAsk }: Props) {
         {messages.length > 0 && <div ref={endRef} />}
       </div>
 
-      <form onSubmit={send} className="mt-4 flex items-end gap-2 border-t border-line pt-4">
-        <textarea
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={handleKeyDown}
-          rows={2}
-          maxLength={MAX_QUESTION_CHARS}
-          disabled={repoName === null}
-          placeholder={repoName ? `Ask about ${repoName}…` : 'Ingest a repo first'}
-          title="Enter to send, Shift+Enter for a new line"
-          className="min-h-[2.75rem] flex-1 resize-none rounded-lg border border-line-strong bg-canvas px-3 py-2 text-sm text-ink shadow-sm outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/25 disabled:bg-white/5"
-        />
-        <button
-          type="submit"
-          disabled={!draft.trim() || !canAsk}
-          className="rounded-lg bg-gradient-to-b from-accent to-accent-strong px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-accent/25 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:from-white/10 disabled:to-white/10 disabled:text-faint disabled:shadow-none disabled:brightness-100"
-        >
-          Send
-        </button>
+      <form onSubmit={send} className="mt-4 border-t border-line pt-4">
+        {/* One box for the question and the Send button: shared border and focus ring. */}
+        <div className="flex items-end gap-2 rounded-xl border border-line-strong bg-canvas p-2 shadow-sm transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25 has-[textarea:disabled]:bg-white/[0.03]">
+          <textarea
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={handleKeyDown}
+            rows={2}
+            maxLength={MAX_QUESTION_CHARS}
+            disabled={repoName === null}
+            placeholder={repoName ? `Ask about ${repoName}…` : 'Ingest a repo first'}
+            aria-label="Question"
+            className="min-w-0 flex-1 resize-none bg-transparent px-2 py-1 text-sm leading-6 text-ink outline-none placeholder:text-faint disabled:cursor-not-allowed"
+          />
+          <button
+            type="submit"
+            disabled={!draft.trim() || !canAsk}
+            className="h-9 shrink-0 rounded-lg bg-gradient-to-b from-accent to-accent-strong px-4 text-sm font-medium text-white shadow-lg shadow-accent/25 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:from-white/10 disabled:to-white/10 disabled:text-faint disabled:shadow-none disabled:brightness-100"
+          >
+            Send
+          </button>
+        </div>
+        {repoName && (
+          <p className="mt-1.5 px-1 text-right text-[11px] text-faint">Enter to send · Shift+Enter for a new line</p>
+        )}
       </form>
     </div>
   )
