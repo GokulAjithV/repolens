@@ -1,0 +1,35 @@
+# Whole app with one command:
+#   cp backend/.env.example backend/.env   (then set GEMINI_API_KEY)
+#   docker compose up --build
+#   open http://localhost:8080
+services:
+  backend:
+    build: ./backend
+    env_file: backend/.env
+    environment:
+      # Paths inside the container. These win over any local paths in backend/.env.
+      CHROMA_DIR: /data/chroma
+      DATA_DIR: /data/maps
+      MODEL_CACHE_DIR: /app/model_cache
+    volumes:
+      - repolens_data:/data # vectors and repo maps survive restarts and rebuilds
+    healthcheck:
+      # The slim image has no curl, so Python does the request.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy # nginx starts once the API answers
+    restart: unless-stopped
+
+volumes:
+  repolens_data:
