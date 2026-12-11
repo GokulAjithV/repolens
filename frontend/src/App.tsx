@@ -77,8 +77,11 @@ function App() {
     <div className="flex h-full flex-col">
       <header className="border-b border-zinc-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-baseline gap-3 px-6 py-4">
-          <h1 className="text-lg font-semibold tracking-tight">RepoLens</h1>
-          <p className="text-sm text-zinc-500">
+          <h1 className="flex items-center gap-2 self-center text-lg font-semibold tracking-tight">
+            <img src="/favicon.svg" alt="" className="h-6 w-6" />
+            RepoLens
+          </h1>
+          <p className="hidden text-sm text-zinc-500 sm:block">
             Ask a GitHub repo anything. Every answer cites the exact files and lines.
           </p>
         </div>

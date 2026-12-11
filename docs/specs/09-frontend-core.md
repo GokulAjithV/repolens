@@ -31,12 +31,12 @@ A clean, simple UI a reviewer understands in 10 seconds.
 - Spend it after the full flow works: layout, empty states, citation styling, tour card. If time is left, revisit the files-used panel (spec 10).
 
 ## Acceptance criteria
-- [ ] Full flow works: URL → ingest → tour → question → cited answer
-- [ ] Citation links open the exact lines on GitHub
-- [ ] Errors are shown, never a blank screen
-- [ ] Every server or network error reaches the user as a snackbar/alert with a readable message
-- [ ] During ingest the user always sees what is happening and how long it has been running
-- [ ] Looks clean at 1280px and usable at mobile width
+- [x] Full flow works: URL → ingest → tour → question → cited answer
+- [x] Citation links open the exact lines on GitHub
+- [x] Errors are shown, never a blank screen
+- [x] Every server or network error reaches the user as a snackbar/alert with a readable message
+- [x] During ingest the user always sees what is happening and how long it has been running
+- [x] Looks clean at 1280px and usable at mobile width
 
 ## Tests
 - Manual checklist in the PR (no frontend unit tests in this timebox; noted in README)

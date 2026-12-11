@@ -8,6 +8,7 @@ export type ChatMessage =
 
 const MAX_QUESTION_CHARS = 2000 // same limit as the backend (MAX_QUESTION_CHARS)
 const SLOW_ANSWER_MS = 10_000
+const SOURCES_SHOWN = 8 // longer lists (e.g. 43 endpoints) start collapsed
 
 const ROUTE_LABELS: Record<Route, { text: string; title: string }> = {
   search: { text: 'Code search', title: 'Answered from the most relevant code chunks' },
@@ -67,7 +68,8 @@ export function ChatPanel({ repoName, messages, asking, onAsk }: Props) {
           rows={2}
           maxLength={MAX_QUESTION_CHARS}
           disabled={repoName === null}
-          placeholder={repoName ? `Ask about ${repoName}…  (Enter to send, Shift+Enter for a new line)` : 'Ingest a repo first'}
+          placeholder={repoName ? `Ask about ${repoName}…` : 'Ingest a repo first'}
+          title="Enter to send, Shift+Enter for a new line"
           className="min-h-[2.75rem] flex-1 resize-none rounded-lg border border-zinc-300 px-3 py-2 text-sm shadow-sm outline-none placeholder:text-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-zinc-100"
         />
         <button
@@ -119,6 +121,9 @@ function UserBubble({ text, failed, onRetry }: { text: string; failed?: boolean;
 
 function AssistantBubble({ answer }: { answer: Answer }) {
   const label = ROUTE_LABELS[answer.route]
+  const [showAll, setShowAll] = useState(false)
+  const hidden = answer.citations.length - SOURCES_SHOWN
+  const shown = showAll || hidden <= 0 ? answer.citations : answer.citations.slice(0, SOURCES_SHOWN)
   return (
     <div className="max-w-[95%] space-y-3">
       <div className="flex items-center gap-2">
@@ -130,9 +135,11 @@ function AssistantBubble({ answer }: { answer: Answer }) {
       <AnswerText text={answer.text} citations={answer.citations} />
       {answer.citations.length > 0 && (
         <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Sources</p>
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+            Sources ({answer.citations.length})
+          </p>
           <ol className="space-y-1">
-            {answer.citations.map((citation) => (
+            {shown.map((citation) => (
               <li key={citation.n} className="flex gap-2 text-xs">
                 <span className="w-5 shrink-0 text-right font-semibold text-indigo-700">[{citation.n}]</span>
                 <a
@@ -148,6 +155,15 @@ function AssistantBubble({ answer }: { answer: Answer }) {
               </li>
             ))}
           </ol>
+          {hidden > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAll((value) => !value)}
+              className="mt-2 text-xs font-medium text-indigo-600 hover:text-indigo-500"
+            >
+              {showAll ? 'Show fewer' : `Show all ${answer.citations.length} sources`}
+            </button>
+          )}
         </div>
       )}
     </div>
