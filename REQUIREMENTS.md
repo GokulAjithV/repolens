@@ -38,10 +38,11 @@ Scope: public GitHub repos. Deep (AST) understanding for Python; line-based hand
 | NFR-9 | Portability | `docker compose up` starts the full app with one `.env` file. |
 | NFR-10 | Cost | One LLM call per question and one per ingest (tour). Runs on the Gemini free tier for demo use. |
 | NFR-11 | Quality | An eval set of at least 10 questions measures retrieval hit rate and answer correctness. Scores are reported in the README. |
-| NFR-12 | Availability | The app shall be deployed at a public URL so reviewers need no local setup. Indexed data may be reset when the host restarts; the user then re-ingests the repo. |
+| NFR-12 | Deployability | `docker compose up` is the supported way to run the app. The README explains what production deployment on a hyper-scaler (AWS / GCP / Azure / Cloudflare) would need. A live public URL is out of scope (the assignment asks for the plan, not a deployment). |
 
 ## Out of scope (stated on purpose)
 
+- A live hosted deployment (see NFR-12)
 - Authentication and multi-user isolation
 - Private repos
 - AST parsing for languages other than Python

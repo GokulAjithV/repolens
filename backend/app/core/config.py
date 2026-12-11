@@ -12,8 +12,9 @@ class Settings(BaseSettings):
 
     # SecretStr keeps the key out of repr() and logs.
     gemini_api_key: SecretStr = SecretStr("")
-    llm_model: str = "gemini-3.8-flash"
-    backup_llm_model: str = "gemini-3.5-flash-lite"
+    # Main = the fast model (2 s in a real test); backup when it hits quota or is busy/slow.
+    llm_model: str = "gemini-3.5-flash-lite"
+    backup_llm_model: str = "gemini-3.8-flash"
     embed_model: str = "gemini-embedding-2"
 
     chroma_dir: str = "./chroma_data"
@@ -39,5 +40,8 @@ class Settings(BaseSettings):
 
     llm_timeout_s: float = 30
     llm_retries: int = 2
+    llm_temperature: float = 0.2  # low: answers should stick to the code
+    max_context_tokens: int = 6000  # code sent to the LLM per question (estimated)
+    max_question_chars: int = 2000
 
     log_level: str = "INFO"
