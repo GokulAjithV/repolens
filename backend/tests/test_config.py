@@ -23,6 +23,8 @@ def test_env_example_values_load() -> None:
     assert settings.max_download_mb == 50
     assert settings.max_unpacked_mb == 500
     assert settings.github_timeout_s == 60
+    assert settings.window_lines == 60
+    assert settings.window_overlap == 10
 
 
 def test_app_starts_with_env_example_values() -> None:
