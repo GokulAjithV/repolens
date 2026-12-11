@@ -86,6 +86,9 @@ class FakeJsonStore:
     def save(self, repo_id: str, name: str, data: dict) -> None:
         self.documents[(repo_id, name)] = data
 
+    def delete(self, repo_id: str, name: str) -> None:
+        self.documents.pop((repo_id, name), None)
+
     def load(self, repo_id: str, name: str) -> dict:
         if (repo_id, name) not in self.documents:
             raise RepoNotIndexedError(f"{repo_id} has no {name}")

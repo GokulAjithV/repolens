@@ -4,6 +4,8 @@
 
 > **Scope cut (11 Dec 2026, deadline):** plain version only. One prompt, no prompt tuning, no extra fields. UI shows it as one simple card with the question chips (spec 09).
 
+> **Changed while building (11 Dec 2026):** built on the first `GET /tour` and cached, not during ingest, so ingest needs no LLM key and stays fast. Re-ingest deletes the cached tour. The root README is stored in the repo map for this.
+
 ## Goal
 Give a new developer a 1-minute picture of the repo right after ingest.
 

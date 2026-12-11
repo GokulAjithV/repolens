@@ -50,3 +50,14 @@ def test_unsafe_repo_id_is_refused_without_touching_disk(tmp_path: Path, repo_id
         store.save(repo_id, "repo_map", {})
 
     assert not (tmp_path / "data").exists()
+
+
+def test_delete_removes_the_document_and_ignores_a_missing_one(tmp_path: Path) -> None:
+    store = JsonFileStore(tmp_path)
+    store.save("owner__repo", "tour", {"summary": "old"})
+
+    store.delete("owner__repo", "tour")
+    store.delete("owner__repo", "tour")  # already gone: no error
+
+    with pytest.raises(RepoNotIndexedError):
+        store.load("owner__repo", "tour")

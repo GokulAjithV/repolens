@@ -303,3 +303,16 @@ def test_router_from_an_unknown_module_is_ignored() -> None:
     assert mounted_paths({"main.py": main, "routes/items.py": ITEMS_ROUTER}) == [
         "/items/{item_id}"
     ]
+
+
+# ---------- README (for the tour) ----------
+
+
+def test_root_readme_is_kept_for_the_tour() -> None:
+    files = [source("docs/README.md", "# Docs\n"), source("Readme.md", "# My app\n")]
+
+    assert build_repo_map(files).readme == "# My app\n"
+
+
+def test_no_root_readme_gives_empty_text() -> None:
+    assert build_repo_map([source("docs/README.md", "# Docs\n")]).readme == ""
