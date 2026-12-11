@@ -1,8 +1,11 @@
 # Tool configuration only. Dependencies live in requirements.txt.
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", ".."]  # ".." makes evals/ importable for tests/test_eval_scoring.py
 testpaths = ["tests"]
 
 [tool.ruff]
 target-version = "py311"
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests", "evals"]
