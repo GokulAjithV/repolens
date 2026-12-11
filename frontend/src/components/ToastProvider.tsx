@@ -33,10 +33,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role={toast.kind === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg px-4 py-3 text-sm shadow-lg ring-1 ${
+            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg px-4 py-3 text-sm shadow-2xl shadow-black/60 ring-1 ${
               toast.kind === 'error'
-                ? 'bg-red-50 text-red-900 ring-red-200'
-                : 'bg-zinc-900 text-zinc-50 ring-zinc-800'
+                ? 'border-l-4 border-red-500 bg-panel text-ink ring-line'
+                : 'border-l-4 border-accent bg-panel text-ink ring-line'
             }`}
           >
             <span className="flex-1">{toast.message}</span>

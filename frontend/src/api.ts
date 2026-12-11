@@ -59,8 +59,10 @@ const BASE_URL: string = import.meta.env.VITE_API_URL ?? ''
 const TIMEOUT_MS = {
   health: 5_000,
   ingest: 5 * 60_000, // first ingest after a server start also downloads the embedding model
-  tour: 60_000,
-  chat: 60_000,
+  // 120 s: when the main Gemini model is busy (503), the backend's fallback to the backup model
+  // can take over a minute.
+  tour: 120_000,
+  chat: 120_000,
 }
 
 const UNREACHABLE = "Can't reach the RepoLens server. Is the backend running?"

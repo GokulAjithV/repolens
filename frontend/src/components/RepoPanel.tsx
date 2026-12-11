@@ -21,7 +21,7 @@ export function RepoPanel({ repo, ingesting, onIngest }: Props) {
   return (
     <div className="space-y-4">
       <form onSubmit={submit} className="space-y-2">
-        <label htmlFor="repo-url" className="text-sm font-medium text-zinc-700">
+        <label htmlFor="repo-url" className="text-sm font-medium text-body">
           Public GitHub repo
         </label>
         <div className="flex gap-2">
@@ -32,12 +32,12 @@ export function RepoPanel({ repo, ingesting, onIngest }: Props) {
             onChange={(event) => setUrl(event.target.value)}
             placeholder="https://github.com/owner/repo"
             disabled={ingesting}
-            className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none placeholder:text-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-zinc-100"
+            className="min-w-0 flex-1 rounded-lg border border-line-strong bg-canvas px-3 py-2 text-ink text-sm shadow-sm outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/25 disabled:bg-white/5"
           />
           <button
             type="submit"
             disabled={!url.trim() || ingesting}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-zinc-300"
+            className="rounded-lg bg-gradient-to-b from-accent to-accent-strong px-4 py-2 text-sm font-medium text-white shadow-lg shadow-accent/25 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:from-white/10 disabled:to-white/10 disabled:text-faint disabled:shadow-none disabled:brightness-100"
           >
             {ingesting ? 'Indexing…' : 'Ingest'}
           </button>
@@ -46,7 +46,7 @@ export function RepoPanel({ repo, ingesting, onIngest }: Props) {
           <button
             type="button"
             onClick={() => setUrl(EXAMPLE_URL)}
-            className="text-xs text-zinc-500 hover:text-indigo-600"
+            className="text-xs text-muted hover:text-accent-ink"
           >
             Try an example: <span className="font-mono">GokulAjithV/crease-brain</span>
           </button>
@@ -69,28 +69,28 @@ function RepoStats({ repo }: { repo: IngestStats }) {
     { label: 'dependencies', value: repo.dependencies },
   ]
   return (
-    <div className="rounded-lg border border-zinc-200 p-4">
+    <div className="rounded-xl border border-line bg-white/[0.02] p-4">
       <div className="flex items-baseline justify-between gap-2">
         <a
           href={`https://github.com/${slug}`}
           target="_blank"
           rel="noreferrer"
-          className="truncate font-mono text-sm font-medium text-zinc-900 hover:text-indigo-600"
+          className="truncate font-mono text-sm font-medium text-ink hover:text-accent-ink"
         >
           {slug} ↗
         </a>
-        <span className="shrink-0 text-xs text-zinc-500">indexed in {Math.round(repo.seconds)} s</span>
+        <span className="shrink-0 text-xs text-muted">indexed in {Math.round(repo.seconds)} s</span>
       </div>
       <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-md bg-zinc-50 py-2">
-            <dt className="text-[11px] text-zinc-500">{stat.label}</dt>
+          <div key={stat.label} className="rounded-lg border border-line/70 bg-canvas/60 py-2">
+            <dt className="text-[11px] text-muted">{stat.label}</dt>
             <dd className="text-base font-semibold tabular-nums">{stat.value}</dd>
           </div>
         ))}
       </dl>
       {repo.skipped > 0 && (
-        <p className="mt-2 text-xs text-zinc-500">
+        <p className="mt-2 text-xs text-muted">
           {repo.skipped} files skipped (binary, too large, or secrets).
         </p>
       )}

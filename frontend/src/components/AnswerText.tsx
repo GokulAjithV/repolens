@@ -60,7 +60,7 @@ function parseBlocks(text: string): Block[] {
 function renderBlock(block: Block, key: number, byNumber: Map<number, Citation>): ReactNode {
   if (block.kind === 'code') {
     return (
-      <pre key={key} className="overflow-x-auto rounded-lg bg-zinc-900 p-3 font-mono text-xs leading-relaxed text-zinc-100">
+      <pre key={key} className="overflow-x-auto rounded-lg border border-line bg-black/80 p-3 font-mono text-xs leading-relaxed text-body">
         <code>{block.text}</code>
       </pre>
     )
@@ -80,7 +80,7 @@ function renderInline(text: string, byNumber: Map<number, Citation>): ReactNode[
   return text.split(INLINE).map((part, index) => {
     if (part.startsWith('`') && part.endsWith('`') && part.length > 1) {
       return (
-        <code key={index} className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[0.85em] text-zinc-800 [overflow-wrap:anywhere]">
+        <code key={index} className="rounded bg-white/5 px-1 py-0.5 font-mono text-[0.85em] text-body [overflow-wrap:anywhere]">
           {part.slice(1, -1)}
         </code>
       )
@@ -110,7 +110,7 @@ function CitationMarks({ raw, byNumber }: { raw: string; byNumber: Map<number, C
             target="_blank"
             rel="noreferrer"
             title={`${citation.file_path}${lineRange(citation)}`}
-            className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded bg-indigo-100 px-1 align-text-top text-[10px] font-semibold text-indigo-700 no-underline hover:bg-indigo-600 hover:text-white"
+            className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded bg-accent/15 px-1 align-text-top text-[10px] font-semibold text-accent-soft no-underline hover:bg-accent-strong hover:text-white"
           >
             {/* hidden comma: copied text and screen readers get "1, 3", not "13" */}
             {index > 0 && <span className="sr-only">, </span>}

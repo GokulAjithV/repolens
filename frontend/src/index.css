@@ -1,8 +1,23 @@
 @import "tailwindcss";
 
+/* Theme: black + violet + grey. Components use these names (bg-panel, text-muted, border-line,
+   text-accent-ink, ...), so the whole palette changes here in one place. */
 @theme {
   --font-sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+
+  --color-canvas: #09090b; /* page background */
+  --color-panel: #141417; /* cards */
+  --color-line: #27272a; /* borders */
+  --color-line-strong: #3f3f46;
+  --color-ink: #f4f4f5; /* headings */
+  --color-body: #d4d4d8; /* main text */
+  --color-muted: #a1a1aa; /* secondary text */
+  --color-faint: #71717a; /* hints, placeholders */
+  --color-accent: #8b5cf6; /* violet-500 */
+  --color-accent-strong: #7c3aed; /* violet-600, buttons */
+  --color-accent-soft: #a78bfa; /* violet-400, links */
+  --color-accent-ink: #c4b5fd; /* violet-300, text on dark violet */
 }
 
 html,
@@ -12,7 +27,22 @@ body,
 }
 
 body {
-  @apply bg-zinc-50 text-zinc-900 antialiased;
+  @apply bg-canvas text-body antialiased;
+  /* Faint violet glow behind the header. */
+  background-image: radial-gradient(60rem 28rem at 50% -12rem, rgb(139 92 246 / 0.16), transparent 70%);
+  background-repeat: no-repeat;
+  color-scheme: dark;
+}
+
+::selection {
+  background: rgb(139 92 246 / 0.35);
+  color: #fff;
+}
+
+/* Thin dark scrollbars (Chromium + Firefox). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 transparent;
 }
 
 /* Indeterminate progress bar: a segment sliding left to right. */

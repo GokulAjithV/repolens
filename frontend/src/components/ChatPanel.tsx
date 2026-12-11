@@ -57,10 +57,10 @@ export function ChatPanel({ repoName, messages, asking, onAsk }: Props) {
           ),
         )}
         {asking && <Thinking />}
-        <div ref={endRef} />
+        {messages.length > 0 && <div ref={endRef} />}
       </div>
 
-      <form onSubmit={send} className="mt-4 flex items-end gap-2 border-t border-zinc-100 pt-4">
+      <form onSubmit={send} className="mt-4 flex items-end gap-2 border-t border-line pt-4">
         <textarea
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -70,12 +70,12 @@ export function ChatPanel({ repoName, messages, asking, onAsk }: Props) {
           disabled={repoName === null}
           placeholder={repoName ? `Ask about ${repoName}…` : 'Ingest a repo first'}
           title="Enter to send, Shift+Enter for a new line"
-          className="min-h-[2.75rem] flex-1 resize-none rounded-lg border border-zinc-300 px-3 py-2 text-sm shadow-sm outline-none placeholder:text-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-zinc-100"
+          className="min-h-[2.75rem] flex-1 resize-none rounded-lg border border-line-strong bg-canvas px-3 py-2 text-sm text-ink shadow-sm outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/25 disabled:bg-white/5"
         />
         <button
           type="submit"
           disabled={!draft.trim() || !canAsk}
-          className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-zinc-300"
+          className="rounded-lg bg-gradient-to-b from-accent to-accent-strong px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-accent/25 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:from-white/10 disabled:to-white/10 disabled:text-faint disabled:shadow-none disabled:brightness-100"
         >
           Send
         </button>
@@ -87,13 +87,13 @@ export function ChatPanel({ repoName, messages, asking, onAsk }: Props) {
 function EmptyState({ repoName }: { repoName: string | null }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 py-16 text-center">
-      <p className="text-sm font-medium text-zinc-700">
+      <p className="text-sm font-medium text-body">
         {repoName ? `Ask anything about ${repoName}` : 'No repo yet'}
       </p>
-      <p className="mt-1 max-w-sm text-sm text-zinc-500">
+      <p className="mt-1 max-w-sm text-sm text-muted">
         {repoName
           ? 'Every answer links to the exact files and lines it used. Try a suggested question from the tour.'
-          : 'Paste a public GitHub URL on the left. Once it is indexed, ask questions here.'}
+          : 'Paste a public GitHub URL to index it, then ask questions here.'}
       </p>
     </div>
   )
@@ -102,11 +102,11 @@ function EmptyState({ repoName }: { repoName: string | null }) {
 function UserBubble({ text, failed, onRetry }: { text: string; failed?: boolean; onRetry?: (q: string) => void }) {
   return (
     <div className="flex flex-col items-end">
-      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-indigo-600 px-4 py-2 text-sm text-white">
+      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-gradient-to-br from-accent to-accent-strong px-4 py-2 text-sm text-white shadow-lg shadow-accent/20">
         {text}
       </div>
       {failed && (
-        <p className="mt-1 text-xs text-red-600">
+        <p className="mt-1 text-xs text-red-400">
           Not answered.{' '}
           {onRetry && (
             <button type="button" onClick={() => onRetry(text)} className="font-medium underline">
@@ -127,30 +127,35 @@ function AssistantBubble({ answer }: { answer: Answer }) {
   return (
     <div className="max-w-[95%] space-y-3">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold text-zinc-700">RepoLens</span>
-        <span title={label.title} className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600">
+        <span className="text-xs font-semibold text-body">RepoLens</span>
+        <span
+          title={label.title}
+          className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+            answer.route === 'search' ? 'border-accent/40 bg-accent/10 text-accent-ink' : 'border-line-strong text-muted'
+          }`}
+        >
           {label.text}
         </span>
       </div>
       <AnswerText text={answer.text} citations={answer.citations} />
       {answer.citations.length > 0 && (
-        <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+        <div className="rounded-lg border border-line bg-white/[0.03] p-3">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
             Sources ({answer.citations.length})
           </p>
           <ol className="space-y-1">
             {shown.map((citation) => (
               <li key={citation.n} className="flex gap-2 text-xs">
-                <span className="w-5 shrink-0 text-right font-semibold text-indigo-700">[{citation.n}]</span>
+                <span className="w-5 shrink-0 text-right font-semibold text-accent-soft">[{citation.n}]</span>
                 <a
                   href={citation.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="min-w-0 truncate font-mono text-zinc-700 hover:text-indigo-600 hover:underline"
+                  className="min-w-0 truncate font-mono text-body hover:text-accent-ink hover:underline"
                 >
                   {citation.file_path}
                   {lineRange(citation)}
-                  {citation.symbol && <span className="text-zinc-400"> · {citation.symbol}</span>} ↗
+                  {citation.symbol && <span className="text-faint"> · {citation.symbol}</span>} ↗
                 </a>
               </li>
             ))}
@@ -159,7 +164,7 @@ function AssistantBubble({ answer }: { answer: Answer }) {
             <button
               type="button"
               onClick={() => setShowAll((value) => !value)}
-              className="mt-2 text-xs font-medium text-indigo-600 hover:text-indigo-500"
+              className="mt-2 text-xs font-medium text-accent-soft hover:text-accent-ink"
             >
               {showAll ? 'Show fewer' : `Show all ${answer.citations.length} sources`}
             </button>
@@ -179,11 +184,11 @@ function Thinking() {
   }, [])
 
   return (
-    <div className="flex items-center gap-2 text-sm text-zinc-500" role="status" aria-live="polite">
+    <div className="flex items-center gap-2 text-sm text-muted" role="status" aria-live="polite">
       <span className="flex gap-1">
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.3s]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.15s]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint [animation-delay:-0.3s]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint [animation-delay:-0.15s]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint" />
       </span>
       {slow ? 'Still working: the AI model is busy, switching to the backup model can take up to a minute…' : 'Reading the code and writing an answer…'}
     </div>
