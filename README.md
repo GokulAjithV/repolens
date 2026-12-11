@@ -4,11 +4,11 @@ Paste a public GitHub repo URL, get a short tour of the codebase, then ask quest
 Every answer cites the exact files and lines it used, and links to them on GitHub.
 If the answer isn't in the repo, it says so instead of guessing.
 
-This is my take-home for the AI Forward Deployed Engineer role (option 2: code documentation assistant).
+This is my take-home for the Forward Deployed Engineer role (option 2: code documentation assistant).
 
 ![Answer with citations](docs/screenshots/04-code-answer.png)
 
-**Video walkthrough:** 
+**Video walkthrough:** https://www.loom.com/share/744dac728d5a420cace103b0ac8883a4
 
 ---
 
