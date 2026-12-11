@@ -15,8 +15,8 @@ Measure quality with numbers instead of "looks good to me".
 - Results saved to `evals/results.md` and quoted in the README.
 
 ## Acceptance criteria
-- [ ] `python evals/run.py --repo <url>` runs end to end
-- [ ] Totals printed and saved
+- [x] `python evals/run.py --repo <url>` runs end to end
+- [x] Totals printed and saved
 
 ## Out of scope
 LLM-as-judge scoring (README "with more time").
