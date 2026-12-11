@@ -42,11 +42,14 @@ def client(settings: Settings) -> TestClient:
 
 
 @pytest.fixture
-def captured_logs(client: TestClient) -> Iterator[ListHandler]:
-    """Capture JSON log lines from the app logger. Depends on `client` so logging is configured first."""
+def captured_logs() -> Iterator[ListHandler]:
+    """Capture JSON log lines (INFO and up) from the app logger, with or without a running app."""
     handler = ListHandler()
     handler.setFormatter(JsonFormatter())
     logger = logging.getLogger(APP_LOGGER_NAME)
+    previous_level = logger.level
+    logger.setLevel(logging.INFO)
     logger.addHandler(handler)
     yield handler
     logger.removeHandler(handler)
+    logger.setLevel(previous_level)
