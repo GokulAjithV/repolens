@@ -142,3 +142,10 @@ export function messageOf(error: unknown): string {
 export function repoSlug(repoId: string): string {
   return repoId.replace('__', '/')
 }
+
+// ":10-20", ":10" or "" (whole file)
+export function lineRange(citation: Citation): string {
+  if (citation.start_line === null) return ''
+  if (citation.end_line === null || citation.end_line === citation.start_line) return `:${citation.start_line}`
+  return `:${citation.start_line}-${citation.end_line}`
+}
