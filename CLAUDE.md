@@ -2,7 +2,11 @@
 
 ## Project
 RepoLens: ingest a public GitHub repo, then answer questions about it with file + line citations.
-Requirements: `REQUIREMENTS.md`. Work items: one spec per GitHub issue, also in `docs/specs/`.
+Work items: one spec per GitHub issue, mirrored in `docs/specs/` (spec number + 1 = GitHub issue number).
+Decisions: `DECISIONS.md`.
+
+@docs/PROJECT_CONTEXT.md
+@REQUIREMENTS.md
 
 ## Workflow (spec-driven)
 1. Read the issue / spec first. Work on ONE issue at a time.

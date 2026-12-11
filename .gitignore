@@ -15,6 +15,5 @@ backend/data/
 model_cache/
 
 # docs
-repolens-specs/
 LEARN-LATER.md
 IMPROVEMENTS.md
