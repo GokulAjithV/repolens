@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from app.core.errors import EmbeddingError
+from app.core.errors import EmbeddingError, RepoNotIndexedError
 from app.services.chunker import Chunk
 
 
@@ -68,3 +68,18 @@ class FakeStore:
 
 def _vector(text: str) -> list[float]:
     return [float(len(text)), 1.0, 0.0]
+
+
+class FakeJsonStore:
+    """In-memory JSON documents: (repo_id, name) -> data. Raises like JsonFileStore."""
+
+    def __init__(self) -> None:
+        self.documents: dict[tuple[str, str], dict] = {}
+
+    def save(self, repo_id: str, name: str, data: dict) -> None:
+        self.documents[(repo_id, name)] = data
+
+    def load(self, repo_id: str, name: str) -> dict:
+        if (repo_id, name) not in self.documents:
+            raise RepoNotIndexedError(f"{repo_id} has no {name}")
+        return self.documents[(repo_id, name)]

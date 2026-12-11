@@ -15,7 +15,8 @@ FILES = {"app.py": "def f():\n    pass\n", "README.md": "# hi\n"}
 
 @pytest.fixture
 def test_settings(tmp_path: Path) -> Settings:
-    return Settings(_env_file=None, chroma_dir=str(tmp_path / "chroma"))
+    return Settings(_env_file=None, chroma_dir=str(tmp_path / "chroma"),
+                    data_dir=str(tmp_path / "data"))
 
 
 def make_client(
@@ -45,6 +46,7 @@ def test_ingest_returns_counts(test_settings: Settings) -> None:
     body = response.json()
     assert body["repo_id"] == "owner__repo"
     assert (body["files"], body["chunks"], body["skipped"]) == (2, 2, 0)
+    assert (body["endpoints"], body["dependencies"]) == (0, 0)
     assert body["seconds"] >= 0
 
 
@@ -124,3 +126,4 @@ def test_app_starts_without_api_key_or_chroma_folder(test_settings: Settings) ->
 
     assert client.get("/health").status_code == 200
     assert not Path(test_settings.chroma_dir).exists()
+    assert not Path(test_settings.data_dir).exists()
