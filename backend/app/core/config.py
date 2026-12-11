@@ -24,6 +24,9 @@ class Settings(BaseSettings):
 
     github_timeout_s: float = 60
 
+    window_lines: int = 60
+    window_overlap: int = 10
+
     llm_timeout_s: float = 30
     llm_retries: int = 2
 
