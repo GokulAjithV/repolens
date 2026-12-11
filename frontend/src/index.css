@@ -14,3 +14,13 @@ body,
 body {
   @apply bg-zinc-50 text-zinc-900 antialiased;
 }
+
+/* Indeterminate progress bar: a segment sliding left to right. */
+@keyframes progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
