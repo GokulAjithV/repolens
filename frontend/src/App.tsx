@@ -76,15 +76,16 @@ function App() {
   return (
     <div className="flex h-full flex-col">
       <header className="border-b border-line/80 bg-canvas/60 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-baseline gap-3 px-6 py-4">
-          <h1 className="flex items-center gap-2 self-center text-lg font-semibold tracking-tight text-ink">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-4">
+          <h1 className="flex shrink-0 items-center gap-2 text-lg font-semibold tracking-tight text-ink">
             <img src="/favicon.svg" alt="" className="h-6 w-6" />
             RepoLens
           </h1>
-          <p className="hidden flex-1 text-sm text-muted sm:block">
+          <span aria-hidden="true" className="hidden h-4 w-px bg-line-strong sm:block" />
+          <p className="hidden min-w-0 flex-1 truncate text-sm text-muted sm:block">
             Ask a GitHub repo anything. Every answer cites the exact files and lines.
           </p>
-          <span className="hidden self-center rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-accent-ink md:inline">
+          <span className="ml-auto hidden shrink-0 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-accent-ink md:inline">
             Python AST · Chroma · Gemini
           </span>
         </div>
