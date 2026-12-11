@@ -132,3 +132,22 @@ async def test_one_log_line_per_ingest(captured_logs) -> None:
     assert entry["repo_id"] == "owner__repo"
     assert (entry["files"], entry["chunks"], entry["skipped"]) == (2, 3, 1)
     assert "seconds" in entry
+
+
+async def test_texts_are_embedded_shortest_first_and_vectors_stay_with_their_chunk() -> None:
+    # Sorting by length speeds up local embedding (a batch runs as slow as its longest text).
+    embedder, store = FakeEmbedder(), FakeStore()
+    files = {
+        "long.py": "def long_one():\n" + "    x = 1\n" * 30,
+        "short.py": "def s():\n    pass\n",
+        "mid.py": "def mid():\n" + "    x = 1\n" * 5,
+    }
+
+    await ingest(FakeFetcher(files), embedder=embedder, store=store,
+                 settings=Settings(_env_file=None, embed_batch_size=2))
+
+    sent = [text for batch in embedder.batches for text in batch]
+    assert sent == sorted(sent, key=len)
+    # The fake vector starts with len(text): each chunk must keep its own vector.
+    for chunk, vector in store.collections["owner__repo"].values():
+        assert vector[0] == len(chunk.embed_text)
