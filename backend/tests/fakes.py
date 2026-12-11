@@ -2,7 +2,8 @@
 
 from pathlib import Path
 
-from app.core.errors import EmbeddingError, RepoNotIndexedError
+from app.clients.interfaces import LLMResult, ScoredChunk
+from app.core.errors import EmbeddingError, LLMError, RepoNotIndexedError
 from app.services.chunker import Chunk
 
 
@@ -51,6 +52,7 @@ class FakeStore:
 
     def __init__(self) -> None:
         self.collections: dict[str, dict[str, tuple[Chunk, list[float]]]] = {}
+        self.queries: list[tuple[str, int]] = []
 
     def reset(self, repo_id: str) -> None:
         self.collections[repo_id] = {}
@@ -62,8 +64,13 @@ class FakeStore:
                 raise ValueError(f"duplicate chunk id {chunk.id}")
             collection[chunk.id] = (chunk, vector)
 
-    def query(self, repo_id: str, vector: list[float], k: int) -> list:
-        return []
+    def query(self, repo_id: str, vector: list[float], k: int) -> list[ScoredChunk]:
+        """First k chunks in the order they were added, best score first. Raises like Chroma."""
+        self.queries.append((repo_id, k))
+        if repo_id not in self.collections:
+            raise RepoNotIndexedError(f"{repo_id} is not indexed")
+        chunks = [chunk for chunk, _ in self.collections[repo_id].values()][:k]
+        return [ScoredChunk(chunk=chunk, score=0.9 - 0.1 * i) for i, chunk in enumerate(chunks)]
 
 
 def _vector(text: str) -> list[float]:
@@ -83,3 +90,18 @@ class FakeJsonStore:
         if (repo_id, name) not in self.documents:
             raise RepoNotIndexedError(f"{repo_id} has no {name}")
         return self.documents[(repo_id, name)]
+
+
+class FakeLLM:
+    """Returns a fixed reply. Records (system, prompt) of every call."""
+
+    def __init__(self, reply: str = "It is in [1].", fail: bool = False) -> None:
+        self.reply = reply
+        self.fail = fail
+        self.calls: list[tuple[str, str]] = []
+
+    async def generate(self, system: str, prompt: str) -> LLMResult:
+        self.calls.append((system, prompt))
+        if self.fail:
+            raise LLMError("fake LLM failure")
+        return LLMResult(text=self.reply, input_tokens=100, output_tokens=20, model="fake-model")

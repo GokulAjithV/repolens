@@ -12,8 +12,9 @@ ENV_EXAMPLE = Path(__file__).resolve().parent.parent / ".env.example"
 def test_env_example_values_load() -> None:
     settings = Settings(_env_file=ENV_EXAMPLE)
 
-    assert settings.llm_model == "gemini-3.8-flash"
-    assert settings.backup_llm_model == "gemini-3.5-flash-lite"
+    # Swapped on 2026-12-11: 3.8-flash took 22 s for one word and returned 503; lite took 2 s.
+    assert settings.llm_model == "gemini-3.5-flash-lite"
+    assert settings.backup_llm_model == "gemini-3.8-flash"
     assert settings.embed_model == "gemini-embedding-2"
     assert settings.max_file_kb == 200
     assert settings.max_files == 2000
@@ -30,6 +31,9 @@ def test_env_example_values_load() -> None:
     assert settings.embed_provider == "local"
     assert settings.local_embed_model == "BAAI/bge-small-en-v1.5"
     assert settings.data_dir == "./data"
+    assert settings.llm_temperature == 0.2
+    assert settings.max_context_tokens == 6000
+    assert settings.max_question_chars == 2000
 
 
 def test_unknown_embed_provider_is_rejected() -> None:
