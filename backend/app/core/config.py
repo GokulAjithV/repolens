@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     window_lines: int = 60
     window_overlap: int = 10
 
+    embed_batch_size: int = 50
+    embed_dimensions: int = 768
+
     llm_timeout_s: float = 30
     llm_retries: int = 2
 

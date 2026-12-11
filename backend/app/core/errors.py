@@ -19,3 +19,7 @@ class RepoTooLargeError(RepoLensError):
 
 class GitHubError(RepoLensError):
     """GitHub returned an error or could not be reached."""
+
+
+class EmbeddingError(RepoLensError):
+    """The embedding service failed, could not be reached, or returned the wrong number of vectors."""
