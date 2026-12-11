@@ -25,6 +25,8 @@ def test_env_example_values_load() -> None:
     assert settings.github_timeout_s == 60
     assert settings.window_lines == 60
     assert settings.window_overlap == 10
+    assert settings.embed_batch_size == 50
+    assert settings.embed_dimensions == 768
 
 
 def test_app_starts_with_env_example_values() -> None:
