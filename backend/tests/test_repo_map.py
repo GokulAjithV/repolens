@@ -234,3 +234,72 @@ def test_save_then_load_gives_the_same_map() -> None:
 def test_loading_an_unknown_repo_raises_not_indexed() -> None:
     with pytest.raises(RepoNotIndexedError):
         load_repo_map(FakeJsonStore(), "nobody__nothing")
+
+
+# ---------- prefixes added where the router is mounted (another file) ----------
+
+ITEMS_ROUTER = '''from fastapi import APIRouter
+
+router = APIRouter(prefix="/items")
+
+
+@router.get("/{item_id}")
+def get_item(item_id: int):
+    ...
+'''
+
+
+def mounted_paths(files: dict[str, str]) -> list[str]:
+    return [e.path for e in build_repo_map([source(p, t) for p, t in files.items()]).endpoints]
+
+
+def test_prefix_from_include_router_with_imported_name() -> None:
+    main = (
+        "from fastapi import FastAPI\n"
+        "from routes.items import router as items_router\n"
+        "app = FastAPI()\n"
+        'app.include_router(items_router, prefix="/api")\n'
+    )
+
+    assert mounted_paths({"main.py": main, "routes/items.py": ITEMS_ROUTER}) == [
+        "/api/items/{item_id}"
+    ]
+
+
+def test_prefix_from_include_router_with_module_attribute() -> None:
+    main = 'from routes import items\napp.include_router(items.router, prefix="/api")\n'
+
+    assert mounted_paths({"main.py": main, "routes/items.py": ITEMS_ROUTER}) == [
+        "/api/items/{item_id}"
+    ]
+
+
+def test_module_path_matches_a_file_under_a_subfolder() -> None:
+    # The repo keeps its package under backend/, so "app.routes.items" is backend/app/routes/items.py
+    main = 'from app.routes.items import router\napp.include_router(router, prefix="/v1")\n'
+
+    assert mounted_paths({"backend/app/main.py": main,
+                          "backend/app/routes/items.py": ITEMS_ROUTER}) == ["/v1/items/{item_id}"]
+
+
+def test_relative_import() -> None:
+    main = 'from .routes.items import router\napp.include_router(router, prefix="/api")\n'
+
+    assert mounted_paths({"app/main.py": main, "app/routes/items.py": ITEMS_ROUTER}) == [
+        "/api/items/{item_id}"
+    ]
+
+
+def test_flask_register_blueprint_url_prefix() -> None:
+    views = 'bp = Blueprint("views", __name__)\n\n@bp.route("/page")\ndef page():\n    ...\n'
+    app = 'from views import bp\napp.register_blueprint(bp, url_prefix="/site")\n'
+
+    assert mounted_paths({"app.py": app, "views.py": views}) == ["/site/page"]
+
+
+def test_router_from_an_unknown_module_is_ignored() -> None:
+    main = 'from somelib import router\napp.include_router(router, prefix="/api")\n'
+
+    assert mounted_paths({"main.py": main, "routes/items.py": ITEMS_ROUTER}) == [
+        "/items/{item_id}"
+    ]
