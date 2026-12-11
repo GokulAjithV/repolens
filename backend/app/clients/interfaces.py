@@ -38,3 +38,15 @@ class VectorStore(Protocol):
 
     def query(self, repo_id: str, vector: list[float], k: int) -> list[ScoredChunk]:
         ...
+
+
+class JsonStore(Protocol):
+    """Small JSON documents per repo (repo map, tour). Plain dicts in and out."""
+
+    def save(self, repo_id: str, name: str, data: dict) -> None:
+        """Replace the document `name` for this repo."""
+        ...
+
+    def load(self, repo_id: str, name: str) -> dict:
+        """Raises RepoNotIndexedError if the document doesn't exist."""
+        ...

@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     embed_model: str = "gemini-embedding-2"
 
     chroma_dir: str = "./chroma_data"
+    data_dir: str = "./data"  # repo maps (and tours): small JSON per repo
 
     max_file_kb: int = 200
     max_files: int = 2000
