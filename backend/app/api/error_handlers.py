@@ -10,7 +10,9 @@ from app.core.errors import (
     ConfigError,
     EmbeddingError,
     GitHubError,
+    InvalidQuestionError,
     InvalidRepoUrlError,
+    LLMError,
     RepoLensError,
     RepoNotFoundError,
     RepoNotIndexedError,
@@ -26,6 +28,8 @@ _ERROR_RESPONSES: dict[type[RepoLensError], tuple[int, str]] = {
     RepoTooLargeError: (413, "repo_too_large"),
     GitHubError: (502, "github_error"),
     EmbeddingError: (502, "embedding_error"),
+    LLMError: (502, "llm_error"),
+    InvalidQuestionError: (422, "invalid_question"),
     ConfigError: (500, "config_error"),
 }
 
