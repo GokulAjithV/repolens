@@ -21,5 +21,9 @@ class GitHubError(RepoLensError):
     """GitHub returned an error or could not be reached."""
 
 
+class RepoNotIndexedError(RepoLensError):
+    """The repo has not been ingested (or its index was lost on restart)."""
+
+
 class EmbeddingError(RepoLensError):
     """The embedding service failed, could not be reached, or returned the wrong number of vectors."""
