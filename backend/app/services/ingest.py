@@ -14,6 +14,7 @@ from app.core.errors import EmbeddingError
 from app.services.chunker import Chunk, chunk_file
 from app.services.file_walker import WalkResult, walk_repo
 from app.services.repo_map import RepoMap, build_repo_map, save_repo_map
+from app.services.tour import forget_tour
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +57,7 @@ async def ingest_repo(
     await asyncio.to_thread(_replace_collection, store, repo_id, chunks, vectors)
     # Saved after the vectors, so a failed re-ingest keeps the old map and index together.
     await asyncio.to_thread(save_repo_map, json_store, repo_id, repo_map)
+    await asyncio.to_thread(forget_tour, json_store, repo_id)  # rebuilt on the next GET /tour
 
     stats = IngestStats(
         repo_id=repo_id,

@@ -47,6 +47,7 @@ class RepoMap:
     endpoints: list[Endpoint]
     file_tree: list[str]
     entry_points: list[str]
+    readme: str = ""  # root README text, for the tour (the repo files are gone after ingest)
 
 
 def build_repo_map(files: list[SourceFile]) -> RepoMap:
@@ -64,6 +65,7 @@ def build_repo_map(files: list[SourceFile]) -> RepoMap:
         endpoints=endpoints,
         file_tree=[file.path for file in files],
         entry_points=[file.path for file in files if _is_entry_point(file)],
+        readme=_root_readme(files),
     )
 
 
@@ -78,6 +80,7 @@ def load_repo_map(store: JsonStore, repo_id: str) -> RepoMap:
         endpoints=[Endpoint(**item) for item in data["endpoints"]],
         file_tree=data["file_tree"],
         entry_points=data["entry_points"],
+        readme=data.get("readme", ""),  # maps saved before the tour existed have none
     )
 
 
@@ -330,6 +333,18 @@ def _flask_methods(call: ast.Call) -> list[str]:
 
 def _is_str(node: ast.expr) -> bool:
     return isinstance(node, ast.Constant) and isinstance(node.value, str)
+
+
+# ---------- README ----------
+
+_README_NAMES = frozenset({"readme.md", "readme.rst", "readme.txt", "readme"})
+
+
+def _root_readme(files: list[SourceFile]) -> str:
+    for file in files:
+        if "/" not in file.path and file.path.lower() in _README_NAMES:
+            return file.text
+    return ""
 
 
 # ---------- entry points ----------

@@ -47,6 +47,10 @@ class JsonStore(Protocol):
         """Replace the document `name` for this repo."""
         ...
 
+    def delete(self, repo_id: str, name: str) -> None:
+        """Remove the document if it exists."""
+        ...
+
     def load(self, repo_id: str, name: str) -> dict:
         """Raises RepoNotIndexedError if the document doesn't exist."""
         ...

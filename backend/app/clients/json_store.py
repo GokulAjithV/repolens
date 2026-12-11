@@ -23,6 +23,9 @@ class JsonFileStore:
         temp.write_text(json.dumps(data), encoding="utf-8")
         temp.replace(path)
 
+    def delete(self, repo_id: str, name: str) -> None:
+        self._path(repo_id, name).unlink(missing_ok=True)
+
     def load(self, repo_id: str, name: str) -> dict:
         try:
             return json.loads(self._path(repo_id, name).read_text(encoding="utf-8"))

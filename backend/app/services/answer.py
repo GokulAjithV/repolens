@@ -212,16 +212,16 @@ def _cut_notes(notes: str, max_chars: int) -> str:
 def _build_prompt(sources: list[_Source], notes: str, question: str) -> str:
     blocks = []
     for n, source in enumerate(sources, start=1):
-        block = f"[{n}] {_escape(source.label)}"
+        block = f"[{n}] {escape_context(source.label)}"
         if source.body:
-            block += f"\n{_escape(source.body)}"
+            block += f"\n{escape_context(source.body)}"
         blocks.append(block)
     if notes:
-        blocks.append(_escape(notes))
+        blocks.append(escape_context(notes))
     return "<context>\n" + "\n\n".join(blocks) + f"\n</context>\n\nQuestion: {question}"
 
 
-def _escape(text: str) -> str:
+def escape_context(text: str) -> str:
     """Repo text must not open or close our <context> block (prompt injection)."""
     return _CONTEXT_TAG.sub("[context tag removed]", text)
 
