@@ -8,11 +8,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from app.clients.github import parse_repo_url
-from app.clients.interfaces import Embedder, RepoFetcher, VectorStore
+from app.clients.interfaces import Embedder, JsonStore, RepoFetcher, VectorStore
 from app.core.config import Settings
 from app.core.errors import EmbeddingError
 from app.services.chunker import Chunk, chunk_file
 from app.services.file_walker import WalkResult, walk_repo
+from app.services.repo_map import RepoMap, build_repo_map, save_repo_map
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,8 @@ class IngestStats:
     files: int
     chunks: int
     skipped: int
+    endpoints: int
+    dependencies: int
     seconds: float
 
 
@@ -36,6 +39,7 @@ async def ingest_repo(
     fetcher: RepoFetcher,
     embedder: Embedder,
     store: VectorStore,
+    json_store: JsonStore,
     settings: Settings,
 ) -> IngestStats:
     started = time.perf_counter()
@@ -44,32 +48,36 @@ async def ingest_repo(
 
     with tempfile.TemporaryDirectory(prefix="repolens-") as work_dir:
         root = await fetcher.fetch(owner, repo, Path(work_dir))
-        # Walking and chunking are CPU and disk work: run them off the event loop.
-        walk, chunks = await asyncio.to_thread(_walk_and_chunk, root, settings)
+        # Walking, chunking and mapping are CPU and disk work: run them off the event loop.
+        walk, chunks, repo_map = await asyncio.to_thread(_read_repo, root, settings)
 
     vectors = await _embed_in_batches(embedder, chunks, settings.embed_batch_size)
     # Reset only after embedding worked, so a failed re-ingest keeps the old index.
     await asyncio.to_thread(_replace_collection, store, repo_id, chunks, vectors)
+    # Saved after the vectors, so a failed re-ingest keeps the old map and index together.
+    await asyncio.to_thread(save_repo_map, json_store, repo_id, repo_map)
 
     stats = IngestStats(
         repo_id=repo_id,
         files=len(walk.files),
         chunks=len(chunks),
         skipped=walk.skipped,
+        endpoints=len(repo_map.endpoints),
+        dependencies=len(repo_map.dependencies),
         seconds=round(time.perf_counter() - started, 2),
     )
     logger.info("ingest completed", extra=asdict(stats))
     return stats
 
 
-def _walk_and_chunk(root: Path, settings: Settings) -> tuple[WalkResult, list[Chunk]]:
+def _read_repo(root: Path, settings: Settings) -> tuple[WalkResult, list[Chunk], RepoMap]:
     walk = walk_repo(root, settings.max_file_kb, settings.max_files)
     chunks = [
         chunk
         for source in walk.files
         for chunk in chunk_file(source, settings.window_lines, settings.window_overlap)
     ]
-    return walk, chunks
+    return walk, chunks, build_repo_map(walk.files)
 
 
 async def _embed_in_batches(

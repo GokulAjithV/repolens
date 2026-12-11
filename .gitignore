@@ -11,6 +11,7 @@ dist/
 # Secrets and data
 .env
 chroma_data/
+backend/data/
 model_cache/
 
 # docs
