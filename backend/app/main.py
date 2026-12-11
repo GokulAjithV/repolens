@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.api import health
+from app.api import health, ingest
+from app.api.error_handlers import register_error_handlers
 from app.core.config import Settings
 from app.core.logging import configure_logging
 from app.core.middleware import request_id_middleware
@@ -13,8 +14,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(settings.log_level)
 
     app = FastAPI(title="RepoLens")
+    # Clients are created on first use (see core/deps.py), not here.
+    app.state.settings = settings
+    app.state.store = None
+    app.state.embedder = None
+
     app.add_middleware(BaseHTTPMiddleware, dispatch=request_id_middleware)
+    register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(ingest.router)
     return app
 
 

@@ -1,5 +1,6 @@
 """GitHub client: the only place that talks to GitHub."""
 
+import asyncio
 import re
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -33,6 +34,28 @@ def parse_repo_url(url: str) -> tuple[str, str]:
     if repo in {".", ".."}:
         raise InvalidRepoUrlError("Use a URL like https://github.com/<owner>/<repo>")
     return owner, repo
+
+
+class GitHubFetcher:
+    """RepoFetcher for public GitHub repos: download the zipball, then unzip in a worker thread."""
+
+    def __init__(
+        self,
+        timeout_s: float,
+        max_download_mb: int,
+        max_unpacked_mb: int,
+        transport: httpx.AsyncBaseTransport | None = None,  # tests pass a fake server
+    ) -> None:
+        self._timeout_s = timeout_s
+        self._max_download_mb = max_download_mb
+        self._max_unpacked_mb = max_unpacked_mb
+        self._transport = transport
+
+    async def fetch(self, owner: str, repo: str, dest: Path) -> Path:
+        async with httpx.AsyncClient(timeout=self._timeout_s, transport=self._transport) as client:
+            zip_path = await download_repo(owner, repo, dest, client, self._max_download_mb)
+        # Unzipping is CPU and disk work: keep it off the event loop.
+        return await asyncio.to_thread(extract_zip, zip_path, dest / "repo", self._max_unpacked_mb)
 
 
 async def download_repo(
