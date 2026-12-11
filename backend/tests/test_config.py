@@ -29,6 +29,7 @@ def test_env_example_values_load() -> None:
     assert settings.embed_dimensions == 768
     assert settings.embed_provider == "local"
     assert settings.local_embed_model == "BAAI/bge-small-en-v1.5"
+    assert settings.data_dir == "./data"
 
 
 def test_unknown_embed_provider_is_rejected() -> None:

@@ -3,7 +3,8 @@ import pytest
 from app.core.config import Settings
 from app.core.errors import EmbeddingError, InvalidRepoUrlError, RepoNotFoundError
 from app.services.ingest import IngestStats, ingest_repo, make_repo_id
-from tests.fakes import FakeEmbedder, FakeFetcher, FakeStore
+from app.services.repo_map import load_repo_map
+from tests.fakes import FakeEmbedder, FakeFetcher, FakeJsonStore, FakeStore
 
 URL = "https://github.com/Owner/Repo"
 REPO_FILES = {
@@ -20,12 +21,14 @@ async def ingest(
     embedder: FakeEmbedder | None = None,
     store: FakeStore | None = None,
     settings: Settings | None = None,
+    json_store: FakeJsonStore | None = None,
 ) -> IngestStats:
     return await ingest_repo(
         URL,
         fetcher=fetcher,
         embedder=embedder or FakeEmbedder(),
         store=store or FakeStore(),
+        json_store=json_store or FakeJsonStore(),
         settings=settings or Settings(_env_file=None),
     )
 
@@ -103,7 +106,8 @@ async def test_invalid_url_raises_before_fetching() -> None:
 
     with pytest.raises(InvalidRepoUrlError):
         await ingest_repo("https://evil.com/x", fetcher=fetcher, embedder=FakeEmbedder(),
-                          store=FakeStore(), settings=Settings(_env_file=None))
+                          store=FakeStore(), json_store=FakeJsonStore(),
+                          settings=Settings(_env_file=None))
 
     assert fetcher.calls == []
 
@@ -151,3 +155,31 @@ async def test_texts_are_embedded_shortest_first_and_vectors_stay_with_their_chu
     # The fake vector starts with len(text): each chunk must keep its own vector.
     for chunk, vector in store.collections["owner__repo"].values():
         assert vector[0] == len(chunk.embed_text)
+
+
+# ---------- repo map ----------
+
+APP_WITH_ROUTE = '@app.get("/health")\ndef health():\n    ...\n'
+
+
+async def test_repo_map_is_saved_and_counted() -> None:
+    json_store = FakeJsonStore()
+    files = {"main.py": APP_WITH_ROUTE, "requirements.txt": "fastapi\nhttpx\n"}
+
+    stats = await ingest(FakeFetcher(files), json_store=json_store)
+
+    assert (stats.endpoints, stats.dependencies) == (1, 2)
+    repo_map = load_repo_map(json_store, "owner__repo")
+    assert [e.path for e in repo_map.endpoints] == ["/health"]
+    assert repo_map.file_tree == ["main.py", "requirements.txt"]
+
+
+async def test_embedding_failure_keeps_previous_repo_map() -> None:
+    json_store = FakeJsonStore()
+    await ingest(FakeFetcher({"main.py": APP_WITH_ROUTE}), json_store=json_store)
+
+    with pytest.raises(EmbeddingError):
+        await ingest(FakeFetcher({"new.py": "x = 1\n"}), embedder=FakeEmbedder(fail=True),
+                     json_store=json_store)
+
+    assert load_repo_map(json_store, "owner__repo").file_tree == ["main.py"]
