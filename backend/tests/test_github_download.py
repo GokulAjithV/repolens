@@ -6,7 +6,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from app.clients.github import download_repo, extract_zip
+from app.clients.github import GitHubFetcher, download_repo, extract_zip
 from app.core.errors import GitHubError, RepoNotFoundError, RepoTooLargeError
 
 MB = 1024 * 1024
@@ -131,3 +131,17 @@ def test_corrupt_zip_raises_github_error(tmp_path: Path) -> None:
 
     with pytest.raises(GitHubError):
         extract_zip(zip_path, tmp_path / "out", max_unpacked_mb=1)
+
+
+# ---------- GitHubFetcher (download + extract, as used by ingest) ----------
+
+
+@pytest.mark.anyio
+async def test_fetcher_downloads_and_returns_repo_root(tmp_path: Path) -> None:
+    zip_bytes = make_zip({"owner-repo-abc/app.py": b"x = 1\n"})
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, content=zip_bytes))
+    fetcher = GitHubFetcher(timeout_s=5, max_download_mb=1, max_unpacked_mb=1, transport=transport)
+
+    root = await fetcher.fetch("owner", "repo", tmp_path)
+
+    assert (root / "app.py").read_text() == "x = 1\n"

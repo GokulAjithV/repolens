@@ -27,6 +27,13 @@ def test_env_example_values_load() -> None:
     assert settings.window_overlap == 10
     assert settings.embed_batch_size == 50
     assert settings.embed_dimensions == 768
+    assert settings.embed_provider == "local"
+    assert settings.local_embed_model == "BAAI/bge-small-en-v1.5"
+
+
+def test_unknown_embed_provider_is_rejected() -> None:
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, embed_provider="openai")
 
 
 def test_app_starts_with_env_example_values() -> None:
