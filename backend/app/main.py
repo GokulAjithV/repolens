@@ -18,6 +18,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.store = None
     app.state.embedder = None
+    app.state.llm = None
 
     app.add_middleware(BaseHTTPMiddleware, dispatch=request_id_middleware)
     register_error_handlers(app)

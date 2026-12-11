@@ -31,3 +31,11 @@ class ConfigError(RepoLensError):
 
 class EmbeddingError(RepoLensError):
     """The embedding service failed, could not be reached, or returned the wrong number of vectors."""
+
+
+class LLMError(RepoLensError):
+    """The LLM failed on both the main and backup model, or returned no text."""
+
+
+class InvalidQuestionError(RepoLensError):
+    """The question is empty or too long."""

@@ -50,3 +50,16 @@ class JsonStore(Protocol):
     def load(self, repo_id: str, name: str) -> dict:
         """Raises RepoNotIndexedError if the document doesn't exist."""
         ...
+
+
+@dataclass(frozen=True)
+class LLMResult:
+    text: str
+    input_tokens: int
+    output_tokens: int
+    model: str  # which model answered (main or backup)
+
+
+class LLM(Protocol):
+    async def generate(self, system: str, prompt: str) -> LLMResult:
+        ...
