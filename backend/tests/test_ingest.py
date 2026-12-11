@@ -183,3 +183,12 @@ async def test_embedding_failure_keeps_previous_repo_map() -> None:
                      json_store=json_store)
 
     assert load_repo_map(json_store, "owner__repo").file_tree == ["main.py"]
+
+
+async def test_reingest_drops_the_cached_tour() -> None:
+    json_store = FakeJsonStore()
+    json_store.save("owner__repo", "tour", {"summary": "tour of the old code"})
+
+    await ingest(FakeFetcher(REPO_FILES), json_store=json_store)
+
+    assert ("owner__repo", "tour") not in json_store.documents
