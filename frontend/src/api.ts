@@ -131,3 +131,14 @@ function isErrorBody(body: unknown): body is { error: string; message: string } 
     typeof (body as { error?: unknown }).error === 'string'
   )
 }
+
+// ---------- small helpers for the UI ----------
+
+export function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+}
+
+// "owner__repo" -> "owner/repo"
+export function repoSlug(repoId: string): string {
+  return repoId.replace('__', '/')
+}
