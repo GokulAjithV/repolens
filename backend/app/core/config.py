@@ -1,5 +1,7 @@
 """Application settings, loaded from environment variables and `.env`."""
 
+from typing import Literal
+
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -28,7 +30,11 @@ class Settings(BaseSettings):
     window_overlap: int = 10
 
     embed_batch_size: int = 50
-    embed_dimensions: int = 768
+    # "local": fastembed on CPU, no limits. "gemini": Gemini API (free tier: 100 chunks/min).
+    embed_provider: Literal["local", "gemini"] = "local"
+    local_embed_model: str = "BAAI/bge-small-en-v1.5"
+    model_cache_dir: str = "./model_cache"
+    embed_dimensions: int = 768  # Gemini only; the local model's size is fixed (384)
 
     llm_timeout_s: float = 30
     llm_retries: int = 2

@@ -25,5 +25,9 @@ class RepoNotIndexedError(RepoLensError):
     """The repo has not been ingested (or its index was lost on restart)."""
 
 
+class ConfigError(RepoLensError):
+    """The server is missing a required setting (e.g. GEMINI_API_KEY)."""
+
+
 class EmbeddingError(RepoLensError):
     """The embedding service failed, could not be reached, or returned the wrong number of vectors."""
